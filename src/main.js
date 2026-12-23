@@ -1,3 +1,4 @@
+import './style.css';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
 const screen=document.querySelector('#screen'),playBtn=document.querySelector('#play'),pauseBtn=document.querySelector('#pause'),hud=document.querySelector('#hud');
 const scoreEl=document.querySelector('#score'),bestEl=document.querySelector('#best'),menuBest=document.querySelector('#menuBest'),progressEl=document.querySelector('#progress'),toast=document.querySelector('#toast');
@@ -24,5 +25,5 @@ function update(dt){elapsed+=dt;speed=260+Math.min(230,elapsed*5);spawn-=dt;if(s
 scoreEl.textContent=score;progressEl.style.width=(elapsed%30)/30*100+'%';}
 function render(t,dt){drawBackground(dt);for(const o of objects)drawObject(o);drawPlayer(t);if(shake>0){shake=Math.max(0,shake-dt*30)}}
 function loop(t){if(state!=='playing')return;const dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);render(t,dt);if(state==='playing')raf=requestAnimationFrame(loop);}
-function idle(){if(state==='menu'||state==='over'){drawBackground(.016);drawPlayer(performance.now());requestAnimationFrame(idle)}}idle();
+function idle(){if(state!=='menu'&&state!=='over')return;drawBackground(.016);drawPlayer(performance.now());requestAnimationFrame(idle)}idle();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();});
