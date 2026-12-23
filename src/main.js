@@ -152,7 +152,7 @@ function hitLane(lane){
   combo++;bestCombo=Math.max(bestCombo,combo);triggerFever();hitCount++;profile.totalHits++;gradeCounts[grade]++;if(grade==='perfect')perfectCount++;
   const basePoints=grade==='perfect'?30:grade==='great'?20:10;const streakBonus=Math.min(20,Math.floor(combo/5)*2);const points=Math.round((basePoints+streakBonus)*selectedPlayMode.multiplier*(feverTimer>0?1.5:1));
   score+=points;gradeText=grade==='perfect'?'PERFECT +'+points:grade==='great'?'GREAT +'+points:'GOOD +'+points;gradeColor=grade==='perfect'?'#10b9d4':grade==='great'?'#8059db':'#159b78';gradeTimer=.55;addParticles(lane,calibratedHitCenter(),candidate.color,grade==='perfect'?22:grade==='great'?14:8);flash=grade==='perfect'?.13:.07;if(navigator.vibrate)navigator.vibrate(grade==='perfect'?16:grade==='great'?10:5);
-  if(combo>0&&combo%25===0)showToast('SÉRIE ×'+combo+' · BONUS !');
+  
   synth(selectedTrack.lead[lane],.17,'sine',.055);
  }else{miss();}
  updateHud();
