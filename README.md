@@ -4,16 +4,17 @@ Jeu de rythme arcade à quatre colonnes, avec une direction artistique néon et 
 
 ## Fonctionnalités intégrées
 - Six pistes originales : Neon Pulse, Cyber Drift, Aurora Flow, Starlight Run, Pulse Reactor et Moonwave.
-- Trois styles de partie : Classique, Sprint chronométré (45 s, multiplicateur de score) et Zen (60 s, sans limite d'erreurs).
+- Séquences mélodiques synchronisées aux tuiles, avec notes simples et accords à deux colonnes.
+- Trois styles : Classique, Sprint chronométré (45 s, multiplicateur de score) et Zen (60 s, sans limite d'erreurs).
 - Quatre difficultés en mode Classique : Détente, Normal, Difficile et Expert.
-- Séquences de tuiles déterministes synchronisées avec la ligne mélodique et l'horloge audio.
-- Score, combos, précision, records par piste/difficulté/style.
+- Score, combos, précision et records séparés par piste, difficulté et style.
 - Effets visuels, particules, sons synthétiques, retour haptique compatible.
-- Pause, reprise, redémarrage, retour au menu et pause automatique lorsque l'application passe en arrière-plan.
+- Pause, reprise, redémarrage, retour au menu et pause automatique en arrière-plan.
 - Commandes tactiles et clavier (A/S/D/F ou flèches).
 - Défi quotidien, profil local, niveaux XP et 12 succès.
-- Calibration de la ligne de frappe, statistiques et réinitialisation des données locales.
-- Cache hors connexion après le premier chargement.
+- Statistiques détaillées : parties, frappes, ratés, points, meilleur combo.
+- Calibration du timing, volume général, réinitialisation des données locales.
+- Cache hors connexion avec préchargement des fichiers JS/CSS de production après le premier chargement.
 
 ## Développement Web
 ```bash
@@ -38,4 +39,4 @@ APK debug : `android/app/build/outputs/apk/debug/app-debug.apk`.
 - GitHub Actions `.github/workflows/android.yml` prépare et compile l'APK debug.
 - Codemagic reste disponible via `codemagic.yaml`.
 
-Les workflows utilisent Node 22 et Java 21. Records et statistiques sont conservés localement sur l'appareil. Les morceaux sont des motifs originaux générés par Web Audio, pas des chansons enregistrées complètes. Les classements en ligne, le multijoueur, les comptes, la synchronisation cloud et l'éditeur de morceaux ne sont pas encore implémentés.
+Les workflows utilisent Node 22 et Java 21. Records et statistiques sont conservés localement sur l'appareil. Les morceaux sont des motifs originaux générés par Web Audio, pas des chansons enregistrées complètes. Les classements en ligne, le multijoueur, les comptes, la synchronisation cloud, les notes longues et l'éditeur de morceaux ne sont pas encore implémentés.
