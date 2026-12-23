@@ -61,8 +61,8 @@ function start(){
  updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function pause(){
- if(state==='playing'){state='paused';pauseBtn.textContent='▶';$('#pause-layer').classList.remove('hidden');}
- else if(state==='paused'){state='playing';$('#pause-layer').classList.add('hidden');pauseBtn.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(loop);}
+ if(state==='playing'){state='paused';if(audio)nextMusicBeat=audio.currentTime+.15;pauseBtn.textContent='▶';$('#pause-layer').classList.remove('hidden');}
+ else if(state==='paused'){state='playing';if(audio)nextMusicBeat=audio.currentTime+.15;$('#pause-layer').classList.add('hidden');pauseBtn.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(loop);}
 }
 function endGame(){
  state='over';hud.classList.add('hidden');$('#pause-layer').classList.add('hidden');
@@ -73,7 +73,7 @@ function endGame(){
  $('#subline').textContent=score+' points • Combo max ×'+bestCombo+' • Précision '+(hitCount?Math.round(hitCount/(hitCount+misses)*100):0)+'%.';
  $('#result-track').textContent=selectedTrack.name+' · '+selectedMode.name;
  $('.recordline').innerHTML='RECORD DE CE MODE <b>'+best+'</b>';
- playBtn.innerHTML='REJOUER <span>➜</span>';$('#menu-extra').classList.remove('hidden');screen.classList.remove('hidden');
+ playBtn.innerHTML='REJOUER <span>➜</span>';$('#menu-extra').classList.remove('hidden');screen.classList.remove('hidden');idle();
 }
 function addParticles(lane,y,color,amount=12){
  const x=(lane+.5)*laneW();
@@ -119,13 +119,13 @@ addEventListener('keydown',e=>{
 playBtn.addEventListener('click',start);pauseBtn.addEventListener('click',pause);
 $('#resume').addEventListener('click',pause);
 $('#restart').addEventListener('click',start);
-$('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');});
-soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫':'♪̸';soundBtn.setAttribute('aria-label',soundOn?'Couper le son':'Activer le son');if(soundOn){audioContext();synth(660,.1);}});
+$('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');idle();});
+soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫':'♪̸';soundBtn.setAttribute('aria-label',soundOn?'Couper le son':'Activer le son');if(soundOn){audioContext();if(audio){nextMusicBeat=audio.currentTime+.05;beatCount=0;}synth(660,.1);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();});
 function buildPickers(){
  $('#track-picker').innerHTML=tracks.map(t=>'<button class="pick track-pick" data-track="'+t.id+'"><i style="--accent:'+t.color+'"></i><b>'+t.name+'</b><small>'+t.artist+' · '+t.bpm+' BPM</small></button>').join('');
  $('#mode-picker').innerHTML=modes.map(m=>'<button class="pick mode-pick" data-mode="'+m.id+'"><b>'+m.name+'</b><small>'+m.label+'</small></button>').join('');
- document.querySelectorAll('[data-track]').forEach(b=>b.addEventListener('click',()=>{selectedTrack=tracks.find(t=>t.id===b.dataset.track);document.querySelectorAll('[data-track]').forEach(x=>x.classList.toggle('selected',x===b));updateRecord();}));
+ document.querySelectorAll('[data-track]').forEach(b=>b.addEventListener('click',()=>{selectedTrack=tracks.find(t=>t.id===b.dataset.track);document.querySelectorAll('[data-track]').forEach(x=>x.classList.toggle('selected',x===b));updateRecord();audioContext();synth(selectedTrack.lead[0],.18,'sine',.04);}));
  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{selectedMode=modes.find(m=>m.id===b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));updateRecord();}));
  document.querySelector('[data-track="pulse"]').classList.add('selected');document.querySelector('[data-mode="normal"]').classList.add('selected');
 }
