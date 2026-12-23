@@ -5,6 +5,15 @@ const canvas=$('#game'),ctx=canvas.getContext('2d'),screen=$('#screen'),playBtn=
 const pauseBtn=$('#pause'),soundBtn=$('#sound'),hud=$('#hud'),toast=$('#toast');
 const scoreEl=$('#score'),menuBest=$('#menuBest'),missesEl=$('#misses'),comboEl=$('#combo'),accuracyEl=$('#accuracy');
 const BEST_KEY='neon-arrows-records-v3';
+const PROFILE_KEY='neon-arrows-profile-v1';
+const todayKey=()=>new Date().toISOString().slice(0,10);
+let profile=(()=>{try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}catch{return {};}})();
+profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,...profile};
+const achievements=[{id:'first',name:'Premier rythme',test:()=>profile.games>=1},{id:'combo10',name:'Combo x10',test:()=>profile.bestCombo>=10},{id:'combo30',name:'Combo x30',test:()=>profile.bestCombo>=30},{id:'century',name:'Centurion',test:()=>profile.totalHits>=100},{id:'score1000',name:'Millénaire',test:()=>profile.totalScore>=1000},{id:'veteran',name:'Habitué',test:()=>profile.games>=20},{id:'daily',name:'Défi relevé',test:()=>profile.dailyDone}];
+function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
+function checkAchievements(){for(const a of achievements){if(!profile.achievements.includes(a.id)&&a.test()){profile.achievements.push(a.id);showToast('SUCCÈS : '+a.name);}}saveProfile();}
+function refreshProfile(){const level=Math.floor(profile.xp/500)+1;$('#profile-level').textContent='NIVEAU '+level;$('#profile-xp').textContent=profile.xp+' XP';$('#profile-games').textContent=profile.games;$('#profile-hits').textContent=profile.totalHits;$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
+function startDaily(){const day=todayKey(),seed=[...day].reduce((a,c)=>a+c.charCodeAt(0),0);selectedTrack=tracks[seed%tracks.length];selectedMode=modes[seed%modes.length];profile.dailyDate=day;document.querySelectorAll('[data-track]').forEach(b=>b.classList.toggle('selected',b.dataset.track===selectedTrack.id));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode.id));updateRecord();start();showToast('DÉFI DU JOUR');}
 const tracks=[
  {id:'pulse',name:'Neon Pulse',artist:'Original synthwave',bpm:104,speed:.82,notes:[0,2,1,3,0,1,2,3,1,0,3,2],bass:110,lead:[523,659,784,659],color:'#26eaff'},
  {id:'drift',name:'Cyber Drift',artist:'Original electro',bpm:124,speed:1,notes:[0,1,3,2,1,3,0,2,3,1,2,0],bass:123,lead:[587,698,880,698],color:'#b58aff'},
@@ -55,7 +64,7 @@ function updateHud(){
  comboEl.textContent='×'+combo;accuracyEl.textContent=(hitCount+misses)?Math.round(hitCount/(hitCount+misses)*100)+'%':'—';
 }
 function start(){
- audioContext();score=0;combo=0;bestCombo=0;misses=0;notes=[];particles=[];elapsed=0;beatCount=0;noteStep=0;perfectCount=0;hitCount=0;lastLane=-1;
+ audioContext();profile.games++;saveProfile();refreshProfile();score=0;combo=0;bestCombo=0;misses=0;notes=[];particles=[];elapsed=0;beatCount=0;noteStep=0;perfectCount=0;hitCount=0;lastLane=-1;
  spawnAt=.15;nextMusicBeat=audio?audio.currentTime+.15:0;flash=0;shake=0;
  state='playing';screen.classList.add('hidden');hud.classList.remove('hidden');pauseBtn.textContent='Ⅱ';
  updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -65,7 +74,10 @@ function pause(){
  else if(state==='paused'){state='playing';if(audio)nextMusicBeat=audio.currentTime+.15;$('#pause-layer').classList.add('hidden');pauseBtn.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(loop);}
 }
 function endGame(){
- state='over';hud.classList.add('hidden');$('#pause-layer').classList.add('hidden');
+ state='over';hud.classList.add('hidden');
+ profile.totalScore+=score;profile.bestCombo=Math.max(profile.bestCombo,bestCombo);profile.xp+=Math.max(5,Math.floor(score/20));
+ if(profile.dailyDate===todayKey()&&score>=150)profile.dailyDone=true;
+ checkAchievements();refreshProfile();$('#pause-layer').classList.add('hidden');
  const key=selectedTrack.id+'-'+selectedMode.id,fresh=score>Number(records[key]||0);
  if(fresh){records[key]=score;localStorage.setItem(BEST_KEY,JSON.stringify(records));}
  updateRecord();
@@ -80,7 +92,7 @@ function addParticles(lane,y,color,amount=12){
  for(let i=0;i<amount;i++){const a=Math.random()*Math.PI*2,s=60+Math.random()*210;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.35,max:.7,color,r:2+Math.random()*3});}
 }
 function miss(){
- misses++;combo=0;shake=7;flash=.18;updateHud();synth(145,.2,'triangle',.035);
+ misses++;profile.totalMisses++;saveProfile();combo=0;shake=7;flash=.18;updateHud();synth(145,.2,'triangle',.035);
  showToast(misses>=selectedMode.misses?'FIN DE PARTIE':'RATÉ !');
  if(misses>=selectedMode.misses)endGame();
 }
@@ -92,12 +104,12 @@ function spawnNote(){
 }
 function hitLane(lane){
  if(state!=='playing')return;
- const target=hitCenter();let candidate=null,distance=Infinity;
+ const calibration=Number(localStorage.getItem('neon-arrows-calibration')||0);const target=hitCenter()+calibration*(H/900);let candidate=null,distance=Infinity;
  for(const note of notes){if(note.lane!==lane)continue;const d=Math.abs(note.y+TILE_H/2-target);if(d<distance){distance=d;candidate=note;}}
  const windowSize=TILE_H*selectedMode.window;
  if(candidate&&distance<windowSize){
   notes=notes.filter(n=>n!==candidate);const perfect=distance<TILE_H*.31;
-  combo++;bestCombo=Math.max(bestCombo,combo);hitCount++;if(perfect)perfectCount++;
+  combo++;bestCombo=Math.max(bestCombo,combo);hitCount++;profile.totalHits++;if(perfect)perfectCount++;
   const points=perfect?Math.min(40,15+Math.floor(combo/4)*3):8;
   score+=points;addParticles(lane,hitCenter(),candidate.color,perfect?18:9);flash=.09;
   showToast(perfect?(combo>1?'PARFAIT ×'+combo:'PARFAIT !'):'BIEN !');
@@ -117,6 +129,13 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'||e.key===' '){if(state==='playing'||state==='paused'){e.preventDefault();pause();}}
 });
 playBtn.addEventListener('click',start);pauseBtn.addEventListener('click',pause);
+$('#daily').addEventListener('click',startDaily);
+$('#stats-open').addEventListener('click',()=>{$('#stats-panel').classList.remove('hidden');refreshProfile();});
+$('#stats-close').addEventListener('click',()=>$('#stats-panel').classList.add('hidden'));
+$('#settings-open').addEventListener('click',()=>$('#settings-panel').classList.remove('hidden'));
+$('#settings-close').addEventListener('click',()=>$('#settings-panel').classList.add('hidden'));
+$('#calibration').addEventListener('input',e=>{localStorage.setItem('neon-arrows-calibration',e.target.value);$('#calibration-value').textContent=e.target.value+' ms';});
+$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false};updateRecord();refreshProfile();showToast('DONNÉES RÉINITIALISÉES');}});
 $('#resume').addEventListener('click',pause);
 $('#restart').addEventListener('click',start);
 $('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');idle();});
@@ -129,7 +148,8 @@ function buildPickers(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{selectedMode=modes.find(m=>m.id===b.dataset.mode);document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));updateRecord();}));
  document.querySelector('[data-track="pulse"]').classList.add('selected');document.querySelector('[data-mode="normal"]').classList.add('selected');
 }
-buildPickers();updateRecord();
+buildPickers();updateRecord();refreshProfile();
+const calibrationInput=$('#calibration');calibrationInput.value=localStorage.getItem('neon-arrows-calibration')||0;$('#calibration-value').textContent=calibrationInput.value+' ms';
 
 function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function drawBackground(){
