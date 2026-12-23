@@ -49,7 +49,7 @@ function toastMessage(message){
   clearTimeout(toastMessage.timer);toastMessage.timer=setTimeout(()=>toast.classList.add('hidden'),850);
 }
 function updateHud(){
-  scoreEl.textContent=score;missesEl.textContent=misses;
+  scoreEl.textContent=score;missesEl.textContent=misses+'/3';
 }
 function start(){
   audioContext();score=0;combo=0;misses=0;notes=[];elapsed=0;beat=0;lastLane=-1;
