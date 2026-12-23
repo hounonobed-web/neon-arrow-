@@ -1,7 +1,15 @@
-const CACHE='neon-arrows-shell-v2';
+const CACHE='neon-arrows-shell-v3';
 const SHELL=['/','/index.html','/manifest.webmanifest','/neon-icon.svg'];
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(SHELL);
+  const response=await fetch('/index.html');
+  const html=await response.text();
+  const assets=[...html.matchAll(/(?:src|href)="([^"]+\\.(?:js|css)(?:\\?[^"]*)?)"/g)].map(match=>new URL(match[1],self.location.origin).pathname);
+  if(assets.length)await cache.addAll(assets);
+  await self.skipWaiting();
+ })());
 });
 self.addEventListener('activate',event=>{
  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('neon-arrows-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
