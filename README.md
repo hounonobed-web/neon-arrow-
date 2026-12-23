@@ -5,13 +5,13 @@ Jeu de rythme arcade à quatre colonnes, avec une direction artistique néon et 
 ## Fonctionnalités intégrées
 - Six pistes originales : Neon Pulse, Cyber Drift, Aurora Flow, Starlight Run, Pulse Reactor et Moonwave.
 - Séquences mélodiques synchronisées aux tuiles, avec notes simples et accords à deux colonnes.
-- Trois styles : Classique, Sprint chronométré (45 s, multiplicateur de score) et Zen (60 s, sans limite d'erreurs).
+- Quatre styles : Classique, Sprint chronométré (45 s, multiplicateur de score), Zen (60 s, sans limite d'erreurs) et Carrière (10 niveaux à objectifs croissants).
 - Quatre difficultés en mode Classique : Détente, Normal, Difficile et Expert.
 - Score, combos, précision et records séparés par piste, difficulté et style.
 - Effets visuels, particules, sons synthétiques, retour haptique compatible.
 - Pause, reprise, redémarrage, retour au menu et pause automatique en arrière-plan.
 - Commandes tactiles et clavier (A/S/D/F ou flèches).
-- Défi quotidien, profil local, niveaux XP et 12 succès.
+- Défi quotidien, profil local, niveaux XP, 14 succès et campagne solo persistante.
 - Statistiques détaillées : parties, frappes, ratés, points, meilleur combo.
 - Calibration du timing, volume général, réinitialisation des données locales.
 - Cache hors connexion avec préchargement des fichiers JS/CSS de production après le premier chargement.
