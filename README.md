@@ -32,7 +32,7 @@ cd android && ./gradlew assembleDebug
 
 APK debug : `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Compilation Codemagic
+## Vérification automatique\nLe workflow GitHub Actions `.github/workflows/verify.yml` lance `npm install` puis `npm run build` à chaque push sur `main` et sur les pull requests.\n\n## Compilation Codemagic
 Le workflow `android-debug` utilise Node 22 et Java 21, prépare le projet Android si nécessaire et produit un APK debug. Connecter le dépôt dans Codemagic puis lancer ce workflow.
 
 ## État
