@@ -1,20 +1,19 @@
 # Neon Arrows
 
-Jeu de rythme arcade à quatre colonnes, avec une direction artistique néon et des sons synthétiques originaux.
+Jeu de rythme arcade à quatre colonnes, avec une direction artistique néon et des motifs musicaux synthétiques originaux générés en direct.
 
-## Fonctionnalités actuelles
-- Trois pistes synthétiques : Neon Pulse, Cyber Drift et Aurora Flow.
-- Quatre difficultés : Détente, Normal, Difficile et Expert.
-- Tuiles à toucher au bon timing, quatre colonnes et séquences rythmiques.
-- Score, précision, combos et records séparés par morceau et difficulté.
-- Effets visuels, particules et retours sonores.
-- Pause, reprise, redémarrage et retour au menu.
+## Fonctionnalités intégrées
+- Six pistes originales : Neon Pulse, Cyber Drift, Aurora Flow, Starlight Run, Pulse Reactor et Moonwave.
+- Trois styles de partie : Classique, Sprint chronométré (45 s, multiplicateur de score) et Zen (60 s, sans limite d'erreurs).
+- Quatre difficultés en mode Classique : Détente, Normal, Difficile et Expert.
+- Séquences de tuiles déterministes synchronisées avec la ligne mélodique et l'horloge audio.
+- Score, combos, précision, records par piste/difficulté/style.
+- Effets visuels, particules, sons synthétiques, retour haptique compatible.
+- Pause, reprise, redémarrage, retour au menu et pause automatique lorsque l'application passe en arrière-plan.
 - Commandes tactiles et clavier (A/S/D/F ou flèches).
-- Défi quotidien avec piste et difficulté du jour.
-- Profil local avec XP, niveau, statistiques et succès.
-- Calibration du timing tactile.
-- Sauvegarde locale sans compte.
-- Service worker pour mettre en cache l'interface et permettre une reprise hors connexion après le premier chargement.
+- Défi quotidien, profil local, niveaux XP et 12 succès.
+- Calibration de la ligne de frappe, statistiques et réinitialisation des données locales.
+- Cache hors connexion après le premier chargement.
 
 ## Développement Web
 ```bash
@@ -39,4 +38,4 @@ APK debug : `android/app/build/outputs/apk/debug/app-debug.apk`.
 - GitHub Actions `.github/workflows/android.yml` prépare et compile l'APK debug.
 - Codemagic reste disponible via `codemagic.yaml`.
 
-Les workflows utilisent Node 22 et Java 21 pour Android. Les records et statistiques restent stockés sur l'appareil. Les morceaux sont des motifs synthétiques originaux générés par Web Audio, et non des chansons enregistrées complètes. Les classements en ligne, le multijoueur, les comptes et l'éditeur de morceaux ne sont pas encore implémentés.
+Les workflows utilisent Node 22 et Java 21. Records et statistiques sont conservés localement sur l'appareil. Les morceaux sont des motifs originaux générés par Web Audio, pas des chansons enregistrées complètes. Les classements en ligne, le multijoueur, les comptes, la synchronisation cloud et l'éditeur de morceaux ne sont pas encore implémentés.
