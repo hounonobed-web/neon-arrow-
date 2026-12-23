@@ -175,6 +175,36 @@ $('#settings-open').addEventListener('click',()=>$('#settings-panel').classList.
 $('#settings-close').addEventListener('click',()=>$('#settings-panel').classList.add('hidden'));
 $('#calibration').addEventListener('input',e=>{localStorage.setItem('neon-arrows-calibration',e.target.value);$('#calibration-value').textContent=e.target.value+' ms';});
 $('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;localStorage.setItem('neon-arrows-volume',volume);if(masterGain)masterGain.gain.setTargetAtTime(volume,audio.currentTime,.02);$('#volume-value').textContent=e.target.value+'%';});
+
+$('#export-data').addEventListener('click',()=>{
+ const backup={version:1,exportedAt:new Date().toISOString(),profile,records,customChart,calibration:Number(localStorage.getItem('neon-arrows-calibration')||0),volume};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='neon-arrows-backup-'+todayKey()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('SAUVEGARDE EXPORTÉE');
+});
+$('#import-data').addEventListener('click',()=>$('#import-file').click());
+$('#import-file').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>1024*1024)throw new Error('Fichier trop volumineux');
+  const data=JSON.parse(await file.text());
+  if(data.version!==1||!data.profile||typeof data.profile!=='object'||!data.records||typeof data.records!=='object')throw new Error('Format de sauvegarde non reconnu');
+  if(!confirm('Remplacer ta progression actuelle par cette sauvegarde ?'))return;
+  const p=data.profile;
+  const cleanProfile={xp:Math.max(0,Number(p.xp)||0),games:Math.max(0,Number(p.games)||0),totalScore:Math.max(0,Number(p.totalScore)||0),totalHits:Math.max(0,Number(p.totalHits)||0),totalMisses:Math.max(0,Number(p.totalMisses)||0),bestCombo:Math.max(0,Number(p.bestCombo)||0),achievements:Array.isArray(p.achievements)?p.achievements.filter(x=>typeof x==='string').slice(0,30):[],dailyDate:typeof p.dailyDate==='string'?p.dailyDate:'',dailyDone:!!p.dailyDone,campaignLevel:Math.max(1,Math.min(10,Math.floor(Number(p.campaignLevel)||1))),campaignComplete:!!p.campaignComplete,scoreHistory:Array.isArray(p.scoreHistory)?p.scoreHistory.filter(x=>x&&Number.isFinite(Number(x.score))).slice(0,5).map(x=>({score:Math.max(0,Number(x.score)||0),track:String(x.track||'').slice(0,60),style:String(x.style||'').slice(0,40),date:String(x.date||'').slice(0,20)})):[]};
+  const cleanRecords={};for(const [key,value] of Object.entries(data.records).slice(0,100)){if(typeof key==='string'&&key.length<100&&Number.isFinite(Number(value)))cleanRecords[key]=Math.max(0,Number(value));}
+  const chart=data.customChart;
+  const cleanChart=chart&&Array.isArray(chart.notes)&&chart.notes.length===12?{notes:chart.notes.map(n=>{const lanes=Array.isArray(n)?[...new Set(n.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];return lanes.length?lanes:[0];}),bpm:Math.max(70,Math.min(180,Number(chart.bpm)||100))}:null;
+  localStorage.setItem(PROFILE_KEY,JSON.stringify(cleanProfile));localStorage.setItem(BEST_KEY,JSON.stringify(cleanRecords));
+  if(cleanChart)localStorage.setItem(CUSTOM_KEY,JSON.stringify(cleanChart));
+  localStorage.setItem('neon-arrows-calibration',String(Math.max(-150,Math.min(150,Number(data.calibration)||0))));
+  localStorage.setItem('neon-arrows-volume',String(Math.max(0,Math.min(1,Number(data.volume)||0))));
+  showToast('SAUVEGARDE IMPORTÉE');location.reload();
+ }catch(err){showToast(err.message||'IMPORT IMPOSSIBLE');}
+ finally{e.target.value='';}
+});
+
 $('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1,campaignComplete:false,scoreHistory:[]};updateRecord();refreshProfile();updateCareerInfo();showToast('DONNÉES RÉINITIALISÉES');}});
 $('#resume').addEventListener('click',pause);
 $('#restart').addEventListener('click',start);
