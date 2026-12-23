@@ -1,0 +1,10 @@
+{
+  "name": "Neon Arrows",
+  "short_name": "Neon Arrows",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b1f",
+  "theme_color": "#070b1f",
+  "orientation": "portrait",
+  "icons": []
+}
