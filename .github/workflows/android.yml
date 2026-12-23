@@ -1,5 +1,9 @@
 name: Build Neon Arrows Android APK
 
+concurrency:
+  group: neon-arrows-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, master]
