@@ -208,7 +208,7 @@ function render(t,dt=0){
 function update(dt){
  elapsed+=dt;if(selectedPlayMode.duration&&elapsed>=selectedPlayMode.duration){elapsed=selectedPlayMode.duration;endGame();return;}const speed=H*.72*selectedTrack.speed*selectedMode.speed;
  spawnAt-=dt;
- if(spawnAt<=0){spawnNote();spawnAt=beatSeconds()/2;beatCount++;}
+ if(spawnAt<=0){spawnNote();spawnAt=beatSeconds()/2;}
  for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.y+=speed*dt;if(n.y>hitCenter()+TILE_H*selectedMode.window){notes.splice(i,1);miss();if(state!=='playing')return;}}
  flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*25);
  scheduleMusic();updateHud();
