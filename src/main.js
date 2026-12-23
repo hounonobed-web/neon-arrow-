@@ -8,8 +8,8 @@ const BEST_KEY='neon-arrows-records-v3';
 const PROFILE_KEY='neon-arrows-profile-v1';
 const todayKey=()=>new Date().toISOString().slice(0,10);
 let profile=(()=>{try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}catch{return {};}})();
-profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1,...profile};
-const achievements=[{id:'first',name:'Premier rythme',test:()=>profile.games>=1},{id:'combo10',name:'Combo x10',test:()=>profile.bestCombo>=10},{id:'combo30',name:'Combo x30',test:()=>profile.bestCombo>=30},{id:'combo50',name:'Combo x50',test:()=>profile.bestCombo>=50},{id:'combo100',name:'Combo x100',test:()=>profile.bestCombo>=100},{id:'century',name:'Centurion',test:()=>profile.totalHits>=100},{id:'hits500',name:'Maître du tempo',test:()=>profile.totalHits>=500},{id:'score1000',name:'Millénaire',test:()=>profile.totalScore>=1000},{id:'score5000',name:'Score légendaire',test:()=>profile.totalScore>=5000},{id:'veteran',name:'Habitué',test:()=>profile.games>=20},{id:'games50',name:'Inarrêtable',test:()=>profile.games>=50},{id:'daily',name:'Défi relevé',test:()=>profile.dailyDone},{id:'career3',name:'Apprenti champion',test:()=>profile.campaignLevel>=4},{id:'career10',name:'Maître de carrière',test:()=>profile.campaignLevel>=10}];
+profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1,campaignComplete:false,...profile};
+const achievements=[{id:'first',name:'Premier rythme',test:()=>profile.games>=1},{id:'combo10',name:'Combo x10',test:()=>profile.bestCombo>=10},{id:'combo30',name:'Combo x30',test:()=>profile.bestCombo>=30},{id:'combo50',name:'Combo x50',test:()=>profile.bestCombo>=50},{id:'combo100',name:'Combo x100',test:()=>profile.bestCombo>=100},{id:'century',name:'Centurion',test:()=>profile.totalHits>=100},{id:'hits500',name:'Maître du tempo',test:()=>profile.totalHits>=500},{id:'score1000',name:'Millénaire',test:()=>profile.totalScore>=1000},{id:'score5000',name:'Score légendaire',test:()=>profile.totalScore>=5000},{id:'veteran',name:'Habitué',test:()=>profile.games>=20},{id:'games50',name:'Inarrêtable',test:()=>profile.games>=50},{id:'daily',name:'Défi relevé',test:()=>profile.dailyDone},{id:'career3',name:'Apprenti champion',test:()=>profile.campaignLevel>=4},{id:'career10',name:'Maître de carrière',test:()=>profile.campaignComplete}];
 function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
 function checkAchievements(){for(const a of achievements){if(!profile.achievements.includes(a.id)&&a.test()){profile.achievements.push(a.id);showToast('SUCCÈS : '+a.name);}}saveProfile();}
 function refreshProfile(){const level=Math.floor(profile.xp/500)+1;$('#profile-level').textContent='NIVEAU '+level;$('#profile-xp').textContent=profile.xp+' XP';$('#profile-games').textContent=profile.games;$('#profile-hits').textContent=profile.totalHits;$('#profile-misses').textContent=profile.totalMisses;$('#profile-score').textContent=profile.totalScore;$('#profile-campaign').textContent=Math.min(10,profile.campaignLevel)+'/10';$('#profile-combo').textContent=profile.bestCombo;$('#profile-progress-fill').style.width=(profile.xp%500)/5+'%';$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
@@ -99,11 +99,11 @@ function endGame(){
  if(selectedPlayMode.id==='career'){
   const level=campaignLevelPlayed,target=300+level*120;
   campaignPassed=score>=target;
-  if(campaignPassed){profile.xp+=level*50;profile.campaignLevel=Math.min(10,level+1);showToast(level===10?'CARRIÈRE TERMINÉE !':'NIVEAU VALIDÉ · +'+level*50+' XP');}
+  if(campaignPassed){profile.xp+=level*50;profile.campaignLevel=Math.min(10,level+1);if(level===10)profile.campaignComplete=true;showToast(level===10?'CARRIÈRE TERMINÉE !':'NIVEAU VALIDÉ · +'+level*50+' XP');}
   else showToast('OBJECTIF NON ATTEINT · '+target+' PTS');
  }
  if(profile.dailyDate===todayKey()&&score>=150&&!profile.dailyDone){profile.dailyDone=true;profile.xp+=100;showToast('DÉFI RÉUSSI · +100 XP');}
- checkAchievements();refreshProfile();$('#pause-layer').classList.add('hidden');
+ checkAchievements();refreshProfile();updateCareerInfo();$('#pause-layer').classList.add('hidden');
  const key=recordKey(),fresh=score>Number(records[key]||0);
  if(fresh){records[key]=score;localStorage.setItem(BEST_KEY,JSON.stringify(records));}
  updateRecord();
@@ -161,13 +161,13 @@ $('#settings-open').addEventListener('click',()=>$('#settings-panel').classList.
 $('#settings-close').addEventListener('click',()=>$('#settings-panel').classList.add('hidden'));
 $('#calibration').addEventListener('input',e=>{localStorage.setItem('neon-arrows-calibration',e.target.value);$('#calibration-value').textContent=e.target.value+' ms';});
 $('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;localStorage.setItem('neon-arrows-volume',volume);if(masterGain)masterGain.gain.setTargetAtTime(volume,audio.currentTime,.02);$('#volume-value').textContent=e.target.value+'%';});
-$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1};updateRecord();refreshProfile();updateCareerInfo();showToast('DONNÉES RÉINITIALISÉES');}});
+$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1,campaignComplete:false};updateRecord();refreshProfile();updateCareerInfo();showToast('DONNÉES RÉINITIALISÉES');}});
 $('#resume').addEventListener('click',pause);
 $('#restart').addEventListener('click',start);
 $('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');idle();});
 soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫':'♪̸';soundBtn.setAttribute('aria-label',soundOn?'Couper le son':'Activer le son');if(soundOn){audioContext();if(audio){nextMusicBeat=audio.currentTime+noteTravelSeconds()+.05;musicStep=noteStep;}synth(660,.1);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();});
-function updateCareerInfo(){const el=$('#career-info');if(el)el.textContent='Carrière : niveau '+Math.min(10,profile.campaignLevel)+'/10 · objectif '+(300+Math.min(10,profile.campaignLevel)*120)+' points';}
+function updateCareerInfo(){const el=$('#career-info');if(el)el.textContent=profile.campaignComplete?'Carrière terminée · rejouer le niveau 10':'Carrière : niveau '+Math.min(10,profile.campaignLevel)+'/10 · objectif '+(300+Math.min(10,profile.campaignLevel)*120)+' points';}
 function buildPickers(){
  $('#track-picker').innerHTML=tracks.map(t=>'<button class="pick track-pick" data-track="'+t.id+'"><i style="--accent:'+t.color+'"></i><b>'+t.name+'</b><small>'+t.artist+' · '+t.bpm+' BPM</small></button>').join('');
  $('#mode-picker').innerHTML=modes.map(m=>'<button class="pick mode-pick" data-mode="'+m.id+'"><b>'+m.name+'</b><small>'+m.label+'</small></button>').join('');
