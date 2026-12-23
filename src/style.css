@@ -9,3 +9,7 @@
 .hudtop .stat{padding:6px 3px;font-size:7px;letter-spacing:.06em}
 .hudtop .stat b{font-size:12px}
 @media(max-width:390px){.hudtop{left:6px;right:6px;gap:4px}.hudtop button{width:34px;min-width:34px;height:38px}.hudtop .stat{padding:5px 2px;font-size:6px}.hudtop .stat b{font-size:11px}.hudtop .missstat{max-width:43px}}
+
+.profile-progress{height:7px;width:100%;overflow:hidden;border-radius:9px;background:#ffffff15;margin:0 0 16px}
+.profile-progress div{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#2be8ff,#a77bff);box-shadow:0 0 12px #2be8ff88;transition:width .2s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
