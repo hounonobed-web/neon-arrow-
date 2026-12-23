@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080d23"/><stop offset="1" stop-color="#1b1745"/></linearGradient><linearGradient id="cyan" x2="1" y2="1"><stop stop-color="#5df6ff"/><stop offset="1" stop-color="#167dff"/></linearGradient><linearGradient id="pink" x2="1" y2="1"><stop stop-color="#ff65d7"/><stop offset="1" stop-color="#8d52ff"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g opacity=".22" stroke="#67dfff" stroke-width="5"><path d="M80 0v512M208 0v512M336 0v512M464 0v512"/></g>
+<g filter="url(#glow)"><rect x="83" y="92" width="82" height="214" rx="22" fill="url(#cyan)"/><rect x="214" y="184" width="82" height="214" rx="22" fill="url(#pink)"/><rect x="345" y="92" width="82" height="214" rx="22" fill="url(#cyan)"/></g>
+<path d="M256 74l-65 75h43v64h44v-64h43z" fill="#fff" filter="url(#glow)"/>
+<path d="M256 294l-62 71h42v72h40v-72h42z" fill="#8ffaff" opacity=".95" filter="url(#glow)"/>
+</svg>
