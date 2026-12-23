@@ -28,3 +28,9 @@
 .editor-cell.active{border-color:#34eaff;background:linear-gradient(120deg,#17cce8,#8a5cff);box-shadow:0 0 10px #24dfff55}
 .editor-save{width:100%;min-width:0;margin-top:4px}
 @media(max-height:740px){.editor-card{padding:14px 12px}.editor-step{gap:4px}.editor-cell{height:19px}.editor-grid{gap:3px}.editor-save{padding:11px}}
+
+.local-leaderboard{display:grid;gap:6px;text-align:left}
+.leader-row{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid #ffffff16;border-radius:9px;background:#ffffff08}
+.leader-row b{font-size:10px;color:#55eaff}
+.leader-row span{font-size:9px;color:#d3e3f8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leader-row small{font-size:8px;color:#8199ba}
