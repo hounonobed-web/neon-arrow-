@@ -9,14 +9,19 @@ const PROFILE_KEY='neon-arrows-profile-v1';
 const todayKey=()=>new Date().toISOString().slice(0,10);
 let profile=(()=>{try{return JSON.parse(localStorage.getItem(PROFILE_KEY))||{};}catch{return {};}})();
 profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1,campaignComplete:false,scoreHistory:[],...profile};
+for(const key of ['xp','games','totalScore','totalHits','totalMisses','bestCombo','campaignLevel'])profile[key]=Number.isFinite(Number(profile[key]))?Math.max(0,Number(profile[key])):0;
+profile.campaignLevel=Math.max(1,Math.min(10,Math.floor(profile.campaignLevel||1)));
+profile.achievements=Array.isArray(profile.achievements)?profile.achievements.filter(x=>typeof x==='string'):[];
+profile.scoreHistory=Array.isArray(profile.scoreHistory)?profile.scoreHistory.filter(x=>x&&Number.isFinite(Number(x.score))).slice(0,5):[];
 const achievements=[{id:'first',name:'Premier rythme',test:()=>profile.games>=1},{id:'combo10',name:'Combo x10',test:()=>profile.bestCombo>=10},{id:'combo30',name:'Combo x30',test:()=>profile.bestCombo>=30},{id:'combo50',name:'Combo x50',test:()=>profile.bestCombo>=50},{id:'combo100',name:'Combo x100',test:()=>profile.bestCombo>=100},{id:'century',name:'Centurion',test:()=>profile.totalHits>=100},{id:'hits500',name:'Maître du tempo',test:()=>profile.totalHits>=500},{id:'score1000',name:'Millénaire',test:()=>profile.totalScore>=1000},{id:'score5000',name:'Score légendaire',test:()=>profile.totalScore>=5000},{id:'veteran',name:'Habitué',test:()=>profile.games>=20},{id:'games50',name:'Inarrêtable',test:()=>profile.games>=50},{id:'daily',name:'Défi relevé',test:()=>profile.dailyDone},{id:'career3',name:'Apprenti champion',test:()=>profile.campaignLevel>=4},{id:'career10',name:'Maître de carrière',test:()=>profile.campaignComplete}];
 function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
 function checkAchievements(){for(const a of achievements){if(!profile.achievements.includes(a.id)&&a.test()){profile.achievements.push(a.id);showToast('SUCCÈS : '+a.name);}}saveProfile();}
+const safeText=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));
 function refreshProfile(){const level=Math.floor(profile.xp/500)+1;$('#profile-level').textContent='NIVEAU '+level;$('#profile-xp').textContent=profile.xp+' XP';$('#profile-games').textContent=profile.games;$('#profile-hits').textContent=profile.totalHits;$('#profile-misses').textContent=profile.totalMisses;$('#profile-score').textContent=profile.totalScore;$('#profile-campaign').textContent=Math.min(10,profile.campaignLevel)+'/10';
- const history=Array.isArray(profile.scoreHistory)?profile.scoreHistory:[];$('#local-leaderboard').innerHTML=history.length?history.map((item,i)=>'<div class="leader-row"><b>#'+(i+1)+' '+item.score+'</b><span>'+item.track+' · '+item.style+'</span><small>'+item.date+'</small></div>').join(''):'<p class="settings-note">Tes meilleurs scores apparaîtront ici.</p>';$('#profile-combo').textContent=profile.bestCombo;$('#profile-progress-fill').style.width=(profile.xp%500)/5+'%';$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
+ const history=Array.isArray(profile.scoreHistory)?profile.scoreHistory:[];$('#local-leaderboard').innerHTML=history.length?history.map((item,i)=>'<div class="leader-row"><b>#'+(i+1)+' '+Math.max(0,Math.floor(Number(item.score)||0))+'</b><span>'+safeText(item.track)+' · '+safeText(item.style)+'</span><small>'+safeText(item.date)+'</small></div>').join(''):'<p class="settings-note">Tes meilleurs scores apparaîtront ici.</p>';$('#profile-combo').textContent=profile.bestCombo;$('#profile-progress-fill').style.width=(profile.xp%500)/5+'%';$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
 function startDaily(){const day=todayKey(),seed=[...day].reduce((a,c)=>a+c.charCodeAt(0),0);if(profile.dailyDate!==day)profile.dailyDone=false;const dailyTracks=tracks.filter(t=>t.id!=='custom');selectedTrack=dailyTracks[seed%dailyTracks.length];selectedMode=modes[seed%modes.length];selectedPlayMode=playModes[0];profile.dailyDate=day;saveProfile();document.querySelectorAll('[data-track]').forEach(b=>b.classList.toggle('selected',b.dataset.track===selectedTrack.id));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode.id));document.querySelectorAll('[data-playmode]').forEach(b=>b.classList.toggle('selected',b.dataset.playmode==='classic'));updateRecord();start();showToast('DÉFI DU JOUR');}
 const CUSTOM_KEY='neon-arrows-custom-chart-v1';
-let customChart=(()=>{try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY));if(v&&Array.isArray(v.notes)&&v.notes.length===12)return {notes:v.notes.map(n=>Array.isArray(n)&&n.length?n:[0]),bpm:Math.max(70,Math.min(180,Number(v.bpm)||100))};}catch{}return {notes:[[0],[1],[2],[3],[0],[1],[2],[3],[0],[1],[2],[3]],bpm:100};})();
+let customChart=(()=>{try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY));if(v&&Array.isArray(v.notes)&&v.notes.length===12)return {notes:v.notes.map(n=>{const valid=Array.isArray(n)?[...new Set(n.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];return valid.length?valid:[0];}),bpm:Math.max(70,Math.min(180,Number(v.bpm)||100))};}catch{}return {notes:[[0],[1],[2],[3],[0],[1],[2],[3],[0],[1],[2],[3]],bpm:100};})();
 const customTrack={id:'custom',name:'Ma piste',artist:'Créée par toi',bpm:customChart.bpm,speed:.86,notes:customChart.notes,bass:105,lead:[440,554,659,880],color:'#ffb86b'};
 const tracks=[
  {id:'pulse',name:'Neon Pulse',artist:'Original synthwave',bpm:104,speed:.82,notes:[0,2,[1,3],3,0,1,[0,2],3,1,0,3,[1,2]],bass:110,lead:[523,659,784,659],color:'#26eaff'},
@@ -35,11 +40,11 @@ const modes=[
 ];
 const playModes=[{id:'classic',name:'Classique',label:'Survis aux erreurs',duration:0,missLimit:null,multiplier:1},{id:'sprint',name:'Sprint',label:'45 secondes · x1,35',duration:45,missLimit:99,multiplier:1.35},{id:'zen',name:'Zen',label:'60 secondes · sans limite',duration:60,missLimit:Infinity,multiplier:.7},{id:'career',name:'Carrière',label:'10 niveaux · objectifs',duration:0,missLimit:null,multiplier:1.15}];
 let selectedTrack=tracks[0],selectedMode=modes[1],selectedPlayMode=playModes[0];
-let records=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');
+let records=(()=>{try{const value=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}})();
 let best=Number(records[selectedTrack.id+'-'+selectedMode.id]||0);
 let W=0,H=0,dpr=1,raf=0,last=0,state='menu';
 let score=0,combo=0,bestCombo=0,misses=0,notes=[],elapsed=0,spawnAt=0,lastLane=-1,noteStep=0;
-let soundOn=true,audio=null,masterGain=null,volume=Number(localStorage.getItem('neon-arrows-volume')||.7),nextMusicBeat=0,musicStep=0,perfectCount=0,hitCount=0;
+let soundOn=true,audio=null,masterGain=null,volume=Math.max(0,Math.min(1,Number(localStorage.getItem('neon-arrows-volume')??.7)||0)),nextMusicBeat=0,musicStep=0,perfectCount=0,hitCount=0;
 let particles=[],flash=0,shake=0,menuTime=0;
 const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
 const LANES=4,TILE_H=78,colors=['#27e8ff','#a77bff','#ff58c9','#55f3bd'];
@@ -97,7 +102,7 @@ function start(){
 }
 function pause(){
  if(state==='playing'){state='paused';if(audio)nextMusicBeat=audio.currentTime+noteTravelSeconds()+.15;pauseBtn.textContent='▶';$('#pause-layer').classList.remove('hidden');}
- else if(state==='paused'){state='playing';if(audio)nextMusicBeat=audio.currentTime+.15;$('#pause-layer').classList.add('hidden');pauseBtn.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(loop);}
+ else if(state==='paused'){state='playing';if(audio){audioContext();syncAudioClock();}$('#pause-layer').classList.add('hidden');pauseBtn.textContent='Ⅱ';last=performance.now();raf=requestAnimationFrame(loop);}
 }
 function endGame(){
  state='over';hud.classList.add('hidden');
@@ -128,7 +133,7 @@ function addParticles(lane,y,color,amount=12){
 }
 function miss(){
  misses++;profile.totalMisses++;saveProfile();combo=0;shake=7;flash=.18;updateHud();synth(145,.2,'triangle',.035);
- showToast(misses>=selectedMode.misses?'FIN DE PARTIE':'RATÉ !');
+ showToast(misses>=activeMissLimit()?'FIN DE PARTIE':'RATÉ !');
  if(misses>=activeMissLimit())endGame();
 }
 function spawnNote(){
