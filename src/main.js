@@ -61,7 +61,7 @@ function scheduleMusic(){
  if(!soundOn||!audio||state!=='playing')return;
  const beat=beatSeconds(),now=audio.currentTime;
  while(nextMusicBeat<now+.12){
-   const step=beatCount%selectedTrack.notes.length;
+   const step=musicStep%selectedTrack.notes.length;
    if(musicStep%2===0)synth(selectedTrack.bass/2,.23,'triangle',.018,nextMusicBeat);
    if(musicStep%4===2)synth(selectedTrack.bass,.09,'sine',.012,nextMusicBeat);
    const chart=selectedTrack.notes[step],lanes=Array.isArray(chart)?chart:[chart];
@@ -161,7 +161,7 @@ $('#settings-open').addEventListener('click',()=>$('#settings-panel').classList.
 $('#settings-close').addEventListener('click',()=>$('#settings-panel').classList.add('hidden'));
 $('#calibration').addEventListener('input',e=>{localStorage.setItem('neon-arrows-calibration',e.target.value);$('#calibration-value').textContent=e.target.value+' ms';});
 $('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;localStorage.setItem('neon-arrows-volume',volume);if(masterGain)masterGain.gain.setTargetAtTime(volume,audio.currentTime,.02);$('#volume-value').textContent=e.target.value+'%';});
-$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1};updateRecord();refreshProfile();showToast('DONNÉES RÉINITIALISÉES');}});
+$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1};updateRecord();refreshProfile();updateCareerInfo();showToast('DONNÉES RÉINITIALISÉES');}});
 $('#resume').addEventListener('click',pause);
 $('#restart').addEventListener('click',start);
 $('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');idle();});
