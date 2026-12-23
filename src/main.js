@@ -35,6 +35,7 @@ let particles=[],flash=0,shake=0,menuTime=0;
 const LANES=4,TILE_H=78,colors=['#27e8ff','#a77bff','#ff58c9','#55f3bd'];
 const laneW=()=>W/LANES,hitLine=()=>H*.79,hitCenter=()=>hitLine()+TILE_H/2;
 const beatSeconds=()=>60/selectedTrack.bpm;
+const calibratedHitCenter=()=>hitCenter()+Number(localStorage.getItem('neon-arrows-calibration')||0)*(H/900);
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
 addEventListener('resize',resize);resize();
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
@@ -105,14 +106,14 @@ function spawnNote(){
 }
 function hitLane(lane){
  if(state!=='playing')return;
- const calibration=Number(localStorage.getItem('neon-arrows-calibration')||0);const target=hitCenter()+calibration*(H/900);let candidate=null,distance=Infinity;
+ const target=calibratedHitCenter();let candidate=null,distance=Infinity;
  for(const note of notes){if(note.lane!==lane)continue;const d=Math.abs(note.y+TILE_H/2-target);if(d<distance){distance=d;candidate=note;}}
  const windowSize=TILE_H*selectedMode.window;
  if(candidate&&distance<windowSize){
   notes=notes.filter(n=>n!==candidate);const perfect=distance<TILE_H*.31;
   combo++;bestCombo=Math.max(bestCombo,combo);hitCount++;profile.totalHits++;if(perfect)perfectCount++;
   const points=perfect?Math.min(40,15+Math.floor(combo/4)*3):8;
-  score+=points;addParticles(lane,hitCenter(),candidate.color,perfect?18:9);flash=.09;if(navigator.vibrate)navigator.vibrate(perfect?12:6);
+  score+=points;addParticles(lane,calibratedHitCenter(),candidate.color,perfect?18:9);flash=.09;if(navigator.vibrate)navigator.vibrate(perfect?12:6);
   showToast(perfect?(combo>1?'PARFAIT ×'+combo:'PARFAIT !'):'BIEN !');
   synth(selectedTrack.lead[lane],.17,'sine',.055);
  }else{miss();}
@@ -158,7 +159,7 @@ function drawBackground(){
  const glow=ctx.createRadialGradient(W/2,H*.2,5,W/2,H*.2,W*.8);glow.addColorStop(0,'rgba(32,103,174,.22)');glow.addColorStop(1,'rgba(5,8,25,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
  for(let i=0;i<4;i++){const x=i*laneW();ctx.fillStyle=i%2?'rgba(255,255,255,.022)':'rgba(255,255,255,.04)';ctx.fillRect(x,0,laneW(),H);ctx.strokeStyle='rgba(168,207,255,.15)';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
  ctx.strokeStyle='rgba(168,207,255,.15)';ctx.beginPath();ctx.moveTo(W,0);ctx.lineTo(W,H);ctx.stroke();
- const y=hitCenter();ctx.shadowBlur=17;ctx.shadowColor=selectedTrack.color;ctx.strokeStyle=selectedTrack.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.shadowBlur=0;
+ const y=calibratedHitCenter();ctx.shadowBlur=17;ctx.shadowColor=selectedTrack.color;ctx.strokeStyle=selectedTrack.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.shadowBlur=0;
  ctx.fillStyle='rgba(180,210,255,.58)';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText('TOUCHE SUR LE TEMPS',W/2,y+TILE_H*.72);
 }
 function drawNote(n){
