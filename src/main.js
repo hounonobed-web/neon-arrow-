@@ -20,7 +20,7 @@ let selectedTrack=tracks[0],selectedMode=modes[1];
 let records=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');
 let best=Number(records[selectedTrack.id+'-'+selectedMode.id]||0);
 let W=0,H=0,dpr=1,raf=0,last=0,state='menu';
-let score=0,combo=0,bestCombo=0,misses=0,notes=[],elapsed=0,spawnAt=0,lastLane=-1;
+let score=0,combo=0,bestCombo=0,misses=0,notes=[],elapsed=0,spawnAt=0,lastLane=-1,noteStep=0;
 let soundOn=true,audio=null,nextMusicBeat=0,beatCount=0,perfectCount=0,hitCount=0;
 let particles=[],flash=0,shake=0,menuTime=0;
 const LANES=4,TILE_H=78,colors=['#27e8ff','#a77bff','#ff58c9','#55f3bd'];
@@ -55,7 +55,7 @@ function updateHud(){
  comboEl.textContent='×'+combo;accuracyEl.textContent=hitCount?Math.round(perfectCount/hitCount*100)+'%':'—';
 }
 function start(){
- audioContext();score=0;combo=0;bestCombo=0;misses=0;notes=[];particles=[];elapsed=0;beatCount=0;perfectCount=0;hitCount=0;lastLane=-1;
+ audioContext();score=0;combo=0;bestCombo=0;misses=0;notes=[];particles=[];elapsed=0;beatCount=0;noteStep=0;perfectCount=0;hitCount=0;lastLane=-1;
  spawnAt=.8;nextMusicBeat=audio?audio.currentTime+.15:0;flash=0;shake=0;
  state='playing';screen.classList.add('hidden');hud.classList.remove('hidden');pauseBtn.textContent='Ⅱ';
  updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -85,7 +85,7 @@ function miss(){
  if(misses>=selectedMode.misses)endGame();
 }
 function spawnNote(){
- let lane=selectedTrack.notes[beatCount%selectedTrack.notes.length];
+ let lane=selectedTrack.notes[noteStep%selectedTrack.notes.length];noteStep++;
  if(Math.random()<.16)lane=Math.floor(Math.random()*LANES);
  if(lane===lastLane&&Math.random()<.6)lane=(lane+1+Math.floor(Math.random()*3))%4;
  lastLane=lane;notes.push({lane,y:-TILE_H,color:colors[lane],born:elapsed});
