@@ -77,7 +77,7 @@ function pause(){
 function endGame(){
  state='over';hud.classList.add('hidden');
  profile.totalScore+=score;profile.bestCombo=Math.max(profile.bestCombo,bestCombo);profile.xp+=Math.max(5,Math.floor(score/20));
- if(profile.dailyDate===todayKey()&&score>=150)profile.dailyDone=true;
+ if(profile.dailyDate===todayKey()&&score>=150&&!profile.dailyDone){profile.dailyDone=true;profile.xp+=100;showToast('DÉFI RÉUSSI · +100 XP');}
  checkAchievements();refreshProfile();$('#pause-layer').classList.add('hidden');
  const key=selectedTrack.id+'-'+selectedMode.id,fresh=score>Number(records[key]||0);
  if(fresh){records[key]=score;localStorage.setItem(BEST_KEY,JSON.stringify(records));}
@@ -112,7 +112,7 @@ function hitLane(lane){
   notes=notes.filter(n=>n!==candidate);const perfect=distance<TILE_H*.31;
   combo++;bestCombo=Math.max(bestCombo,combo);hitCount++;profile.totalHits++;if(perfect)perfectCount++;
   const points=perfect?Math.min(40,15+Math.floor(combo/4)*3):8;
-  score+=points;addParticles(lane,hitCenter(),candidate.color,perfect?18:9);flash=.09;
+  score+=points;addParticles(lane,hitCenter(),candidate.color,perfect?18:9);flash=.09;if(navigator.vibrate)navigator.vibrate(perfect?12:6);
   showToast(perfect?(combo>1?'PARFAIT ×'+combo:'PARFAIT !'):'BIEN !');
   synth(selectedTrack.lead[lane],.17,'sine',.055);
  }else{miss();}
