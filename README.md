@@ -1,12 +1,14 @@
 # Neon Arrows
 
-Jeu d'adresse arcade néon, non violent, jouable au tactile et au clavier.
+Jeu de rythme arcade néon inspiré du principe des jeux de tuiles musicales, avec une identité visuelle et des sons originaux.
 
 ## Gameplay
-- Trois voies : glisse à gauche/droite ou utilise les flèches.
-- Récupère les éclats lumineux, évite les blocs et traverse les portails.
-- Vitesse progressive, combo, score, meilleur score local, pause et relance.
-- Interface responsive plein écran, effets néon et commandes mobiles.
+- Quatre colonnes de tuiles lumineuses à toucher lorsqu'elles atteignent la ligne de rythme.
+- Trois erreurs maximum par partie.
+- Précision, combos, score, record local, pause et reprise.
+- Commandes tactiles sur mobile et touches A/S/D/F ou flèches sur clavier.
+- Effets sonores synthétiques originaux activables/désactivables.
+- Interface responsive plein écran et thème néon.
 
 ## Web
 ```bash
@@ -23,11 +25,11 @@ npm run build
 npx cap add android
 npx cap sync android
 cd android && ./gradlew assembleDebug
-`
+```
 
 APK debug : `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Build Codemagic
-Le fichier `codemagic.yaml` crée le projet Android à la volée puis compile un APK debug. Connecter le dépôt dans Codemagic et lancer le workflow `android-debug`.
+Le fichier `codemagic.yaml` prépare le projet Android puis compile un APK debug. Connecter le dépôt dans Codemagic et lancer le workflow `android-debug`.
 
 Les scores sont stockés localement sur l'appareil. Aucun compte ni service externe requis.
