@@ -11,7 +11,8 @@ Jeu de rythme arcade à quatre colonnes, avec une direction artistique néon et 
 - Score, combos, précision et records séparés par piste, difficulté et style.
 - Effets visuels, particules, sons synthétiques, retour haptique compatible.
 - Pause, reprise, redémarrage, retour au menu et pause automatique en arrière-plan.
-- Commandes tactiles et clavier (A/S/D/F ou flèches).
+- Commandes tactiles et clavier (A/S/D/F ou flèches), y compris les lettres majuscules.
+- Numéros de voies visibles sur les tuiles et prise en compte de la préférence système de réduction des animations.
 - Défi quotidien, profil local, niveaux XP, 14 succès et campagne solo persistante de 10 niveaux avec objectifs de score.
 - Statistiques détaillées : parties, frappes, ratés, points, meilleur combo et top 5 des scores locaux.
 - Calibration du timing, volume général, réinitialisation des données locales.
