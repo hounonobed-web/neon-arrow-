@@ -1,4 +1,8 @@
 name: Verify Neon Arrows
+concurrency:
+  group: neon-arrows-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
