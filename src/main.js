@@ -52,11 +52,11 @@ function scheduleMusic(){
 }
 function updateHud(){
  scoreEl.textContent=score;missesEl.textContent=misses+'/'+selectedMode.misses;
- comboEl.textContent='×'+combo;accuracyEl.textContent=hitCount?Math.round(perfectCount/hitCount*100)+'%':'—';
+ comboEl.textContent='×'+combo;accuracyEl.textContent=(hitCount+misses)?Math.round(hitCount/(hitCount+misses)*100)+'%':'—';
 }
 function start(){
  audioContext();score=0;combo=0;bestCombo=0;misses=0;notes=[];particles=[];elapsed=0;beatCount=0;noteStep=0;perfectCount=0;hitCount=0;lastLane=-1;
- spawnAt=.8;nextMusicBeat=audio?audio.currentTime+.15:0;flash=0;shake=0;
+ spawnAt=.15;nextMusicBeat=audio?audio.currentTime+.15:0;flash=0;shake=0;
  state='playing';screen.classList.add('hidden');hud.classList.remove('hidden');pauseBtn.textContent='Ⅱ';
  updateHud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
@@ -70,7 +70,7 @@ function endGame(){
  if(fresh){records[key]=score;localStorage.setItem(BEST_KEY,JSON.stringify(records));}
  updateRecord();
  $('#headline').innerHTML=fresh?'NOUVEAU<br><em>RECORD !</em>':'PARTIE<br><em>TERMINÉE.</em>';
- $('#subline').textContent=score+' points • Combo max ×'+bestCombo+' • Précision '+(hitCount?Math.round(perfectCount/hitCount*100):0)+'%.';
+ $('#subline').textContent=score+' points • Combo max ×'+bestCombo+' • Précision '+(hitCount?Math.round(hitCount/(hitCount+misses)*100):0)+'%.';
  $('#result-track').textContent=selectedTrack.name+' · '+selectedMode.name;
  $('.recordline').innerHTML='RECORD DE CE MODE <b>'+best+'</b>';
  playBtn.innerHTML='REJOUER <span>➜</span>';$('#menu-extra').classList.remove('hidden');screen.classList.remove('hidden');
@@ -158,7 +158,7 @@ function render(t,dt=0){
 function update(dt){
  elapsed+=dt;const speed=H*.72*selectedTrack.speed*selectedMode.speed;
  spawnAt-=dt;
- if(spawnAt<=0){spawnNote();const step=beatSeconds()*(selectedTrack.bpm>118?.5:.75);spawnAt=step;beatCount++;}
+ if(spawnAt<=0){spawnNote();spawnAt=beatSeconds()/2;beatCount++;}
  for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.y+=speed*dt;if(n.y>hitCenter()+TILE_H*selectedMode.window){notes.splice(i,1);miss();if(state!=='playing')return;}}
  flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*25);
  scheduleMusic();updateHud();
