@@ -13,14 +13,18 @@ const achievements=[{id:'first',name:'Premier rythme',test:()=>profile.games>=1}
 function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
 function checkAchievements(){for(const a of achievements){if(!profile.achievements.includes(a.id)&&a.test()){profile.achievements.push(a.id);showToast('SUCCÈS : '+a.name);}}saveProfile();}
 function refreshProfile(){const level=Math.floor(profile.xp/500)+1;$('#profile-level').textContent='NIVEAU '+level;$('#profile-xp').textContent=profile.xp+' XP';$('#profile-games').textContent=profile.games;$('#profile-hits').textContent=profile.totalHits;$('#profile-misses').textContent=profile.totalMisses;$('#profile-score').textContent=profile.totalScore;$('#profile-campaign').textContent=Math.min(10,profile.campaignLevel)+'/10';$('#profile-combo').textContent=profile.bestCombo;$('#profile-progress-fill').style.width=(profile.xp%500)/5+'%';$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
-function startDaily(){const day=todayKey(),seed=[...day].reduce((a,c)=>a+c.charCodeAt(0),0);if(profile.dailyDate!==day)profile.dailyDone=false;selectedTrack=tracks[seed%tracks.length];selectedMode=modes[seed%modes.length];selectedPlayMode=playModes[0];profile.dailyDate=day;saveProfile();document.querySelectorAll('[data-track]').forEach(b=>b.classList.toggle('selected',b.dataset.track===selectedTrack.id));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode.id));document.querySelectorAll('[data-playmode]').forEach(b=>b.classList.toggle('selected',b.dataset.playmode==='classic'));updateRecord();start();showToast('DÉFI DU JOUR');}
+function startDaily(){const day=todayKey(),seed=[...day].reduce((a,c)=>a+c.charCodeAt(0),0);if(profile.dailyDate!==day)profile.dailyDone=false;const dailyTracks=tracks.filter(t=>t.id!=='custom');selectedTrack=dailyTracks[seed%dailyTracks.length];selectedMode=modes[seed%modes.length];selectedPlayMode=playModes[0];profile.dailyDate=day;saveProfile();document.querySelectorAll('[data-track]').forEach(b=>b.classList.toggle('selected',b.dataset.track===selectedTrack.id));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode.id));document.querySelectorAll('[data-playmode]').forEach(b=>b.classList.toggle('selected',b.dataset.playmode==='classic'));updateRecord();start();showToast('DÉFI DU JOUR');}
+const CUSTOM_KEY='neon-arrows-custom-chart-v1';
+let customChart=(()=>{try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY));if(v&&Array.isArray(v.notes)&&v.notes.length===12)return {notes:v.notes.map(n=>Array.isArray(n)&&n.length?n:[0]),bpm:Math.max(70,Math.min(180,Number(v.bpm)||100))};}catch{}return {notes:[[0],[1],[2],[3],[0],[1],[2],[3],[0],[1],[2],[3]],bpm:100};})();
+const customTrack={id:'custom',name:'Ma piste',artist:'Créée par toi',bpm:customChart.bpm,speed:.86,notes:customChart.notes,bass:105,lead:[440,554,659,880],color:'#ffb86b'};
 const tracks=[
  {id:'pulse',name:'Neon Pulse',artist:'Original synthwave',bpm:104,speed:.82,notes:[0,2,[1,3],3,0,1,[0,2],3,1,0,3,[1,2]],bass:110,lead:[523,659,784,659],color:'#26eaff'},
  {id:'drift',name:'Cyber Drift',artist:'Original electro',bpm:124,speed:1,notes:[0,[1,3],3,2,1,3,[0,2],2,3,1,[1,2],0],bass:123,lead:[587,698,880,698],color:'#b58aff'},
  {id:'aurora',name:'Aurora Flow',artist:'Original ambient pop',bpm:90,speed:.72,notes:[1,0,2,[1,3],1,2,0,3,[0,2],1,3,0],bass:98,lead:[440,523,659,587],color:'#5cf0bd'},
  {id:'starlight',name:'Starlight Run',artist:'Original future bass',bpm:112,speed:.9,notes:[0,3,[1,2],2,0,2,3,[0,1],2,0,[1,3],3],bass:116,lead:[494,587,740,880],color:'#ffd166'},
  {id:'reactor',name:'Pulse Reactor',artist:'Original techno',bpm:132,speed:1.08,notes:[3,2,[0,2],1,3,1,[0,3],2,1,3,[1,2],0],bass:130,lead:[392,494,587,784],color:'#ff6b6b'},
- {id:'moonwave',name:'Moonwave',artist:'Original chill electronic',bpm:84,speed:.68,notes:[2,0,1,[1,3],2,1,0,3,[0,2],2,3,0],bass:92,lead:[415,523,622,698],color:'#76a9ff'}
+ {id:'moonwave',name:'Moonwave',artist:'Original chill electronic',bpm:84,speed:.68,notes:[2,0,1,[1,3],2,1,0,3,[0,2],2,3,0],bass:92,lead:[415,523,622,698],color:'#76a9ff'},
+ customTrack
 ];
 const modes=[
  {id:'easy',name:'Détente',label:'Fenêtre large',window:1.18,speed:.78,misses:5},
@@ -77,7 +81,7 @@ function updateHud(){
 function start(){
  if(selectedPlayMode.id==='career'){
   const level=Math.max(1,Math.min(10,profile.campaignLevel));
-  selectedTrack=tracks[(level-1)%tracks.length];
+  const campaignTracks=tracks.filter(t=>t.id!=='custom');selectedTrack=campaignTracks[(level-1)%campaignTracks.length];
   selectedMode=modes[Math.min(3,Math.floor((level-1)/3))];
   document.querySelectorAll('[data-track]').forEach(b=>b.classList.toggle('selected',b.dataset.track===selectedTrack.id));
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode.id));
@@ -167,6 +171,16 @@ $('#restart').addEventListener('click',start);
 $('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');idle();});
 soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫':'♪̸';soundBtn.setAttribute('aria-label',soundOn?'Couper le son':'Activer le son');if(soundOn){audioContext();if(audio){nextMusicBeat=audio.currentTime+noteTravelSeconds()+.05;musicStep=noteStep;}synth(660,.1);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();});
+function renderEditor(){
+ const grid=$('#editor-grid');if(!grid)return;
+ grid.innerHTML=customChart.notes.map((lanes,step)=>'<div class="editor-step"><b>'+(step+1)+'</b>'+[0,1,2,3].map(lane=>'<button type="button" class="editor-cell '+(lanes.includes(lane)?'active':'')+'" data-step="'+step+'" data-lane="'+lane+'" aria-label="Temps '+(step+1)+', colonne '+(lane+1)+'"></button>').join('')+'</div>').join('');
+ $('#editor-bpm').value=customChart.bpm;$('#editor-bpm-value').textContent=customChart.bpm+' BPM';
+}
+$('#editor-open').addEventListener('click',()=>{$('#editor-panel').classList.remove('hidden');renderEditor();});
+$('#editor-close').addEventListener('click',()=>$('#editor-panel').classList.add('hidden'));
+$('#editor-grid').addEventListener('click',e=>{const b=e.target.closest('[data-step][data-lane]');if(!b)return;const step=Number(b.dataset.step),lane=Number(b.dataset.lane),arr=customChart.notes[step];if(arr.includes(lane)){if(arr.length===1){showToast('GARDE AU MOINS UNE NOTE');return;}customChart.notes[step]=arr.filter(x=>x!==lane);}else customChart.notes[step]=[...arr,lane].sort();renderEditor();});
+$('#editor-bpm').addEventListener('input',e=>{$('#editor-bpm-value').textContent=e.target.value+' BPM';});
+$('#editor-save').addEventListener('click',()=>{customChart.bpm=Number($('#editor-bpm').value);localStorage.setItem(CUSTOM_KEY,JSON.stringify(customChart));customTrack.bpm=customChart.bpm;customTrack.notes=customChart.notes.map(a=>[...a]);if(selectedTrack.id==='custom')updateRecord();renderEditor();showToast('PISTE PERSONNELLE SAUVEGARDÉE');$('#editor-panel').classList.add('hidden');});
 function updateCareerInfo(){const el=$('#career-info');if(el)el.textContent=profile.campaignComplete?'Carrière terminée · rejouer le niveau 10':'Carrière : niveau '+Math.min(10,profile.campaignLevel)+'/10 · objectif '+(300+Math.min(10,profile.campaignLevel)*120)+' points';}
 function buildPickers(){
  $('#track-picker').innerHTML=tracks.map(t=>'<button class="pick track-pick" data-track="'+t.id+'"><i style="--accent:'+t.color+'"></i><b>'+t.name+'</b><small>'+t.artist+' · '+t.bpm+' BPM</small></button>').join('');
