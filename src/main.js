@@ -12,7 +12,7 @@ profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achieve
 const achievements=[{id:'first',name:'Premier rythme',test:()=>profile.games>=1},{id:'combo10',name:'Combo x10',test:()=>profile.bestCombo>=10},{id:'combo30',name:'Combo x30',test:()=>profile.bestCombo>=30},{id:'combo50',name:'Combo x50',test:()=>profile.bestCombo>=50},{id:'combo100',name:'Combo x100',test:()=>profile.bestCombo>=100},{id:'century',name:'Centurion',test:()=>profile.totalHits>=100},{id:'hits500',name:'Maître du tempo',test:()=>profile.totalHits>=500},{id:'score1000',name:'Millénaire',test:()=>profile.totalScore>=1000},{id:'score5000',name:'Score légendaire',test:()=>profile.totalScore>=5000},{id:'veteran',name:'Habitué',test:()=>profile.games>=20},{id:'games50',name:'Inarrêtable',test:()=>profile.games>=50},{id:'daily',name:'Défi relevé',test:()=>profile.dailyDone},{id:'career3',name:'Apprenti champion',test:()=>profile.campaignLevel>=4},{id:'career10',name:'Maître de carrière',test:()=>profile.campaignLevel>=10}];
 function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
 function checkAchievements(){for(const a of achievements){if(!profile.achievements.includes(a.id)&&a.test()){profile.achievements.push(a.id);showToast('SUCCÈS : '+a.name);}}saveProfile();}
-function refreshProfile(){const level=Math.floor(profile.xp/500)+1;$('#profile-level').textContent='NIVEAU '+level;$('#profile-xp').textContent=profile.xp+' XP';$('#profile-games').textContent=profile.games;$('#profile-hits').textContent=profile.totalHits;$('#profile-misses').textContent=profile.totalMisses;$('#profile-score').textContent=profile.totalScore;$('#profile-combo').textContent=profile.bestCombo;$('#profile-progress-fill').style.width=(profile.xp%500)/5+'%';$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
+function refreshProfile(){const level=Math.floor(profile.xp/500)+1;$('#profile-level').textContent='NIVEAU '+level;$('#profile-xp').textContent=profile.xp+' XP';$('#profile-games').textContent=profile.games;$('#profile-hits').textContent=profile.totalHits;$('#profile-misses').textContent=profile.totalMisses;$('#profile-score').textContent=profile.totalScore;$('#profile-campaign').textContent=Math.min(10,profile.campaignLevel)+'/10';$('#profile-combo').textContent=profile.bestCombo;$('#profile-progress-fill').style.width=(profile.xp%500)/5+'%';$('#profile-achievements').textContent=profile.achievements.length+'/'+achievements.length;$('#achievement-list').innerHTML=achievements.map(a=>'<span class="achievement '+(profile.achievements.includes(a.id)?'unlocked':'locked')+'">'+(profile.achievements.includes(a.id)?'◆':'◇')+' '+a.name+'</span>').join('');}
 function startDaily(){const day=todayKey(),seed=[...day].reduce((a,c)=>a+c.charCodeAt(0),0);if(profile.dailyDate!==day)profile.dailyDone=false;selectedTrack=tracks[seed%tracks.length];selectedMode=modes[seed%modes.length];selectedPlayMode=playModes[0];profile.dailyDate=day;saveProfile();document.querySelectorAll('[data-track]').forEach(b=>b.classList.toggle('selected',b.dataset.track===selectedTrack.id));document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===selectedMode.id));document.querySelectorAll('[data-playmode]').forEach(b=>b.classList.toggle('selected',b.dataset.playmode==='classic'));updateRecord();start();showToast('DÉFI DU JOUR');}
 const tracks=[
  {id:'pulse',name:'Neon Pulse',artist:'Original synthwave',bpm:104,speed:.82,notes:[0,2,[1,3],3,0,1,[0,2],3,1,0,3,[1,2]],bass:110,lead:[523,659,784,659],color:'#26eaff'},
@@ -95,9 +95,9 @@ function pause(){
 function endGame(){
  state='over';hud.classList.add('hidden');
  profile.totalScore+=score;profile.bestCombo=Math.max(profile.bestCombo,bestCombo);profile.xp+=Math.max(5,Math.floor(score/20));
- let campaignPassed=false;
+ let campaignPassed=false,campaignLevelPlayed=Math.max(1,Math.min(10,profile.campaignLevel));
  if(selectedPlayMode.id==='career'){
-  const level=Math.max(1,Math.min(10,profile.campaignLevel)),target=300+level*120;
+  const level=campaignLevelPlayed,target=300+level*120;
   campaignPassed=score>=target;
   if(campaignPassed){profile.xp+=level*50;profile.campaignLevel=Math.min(10,level+1);showToast(level===10?'CARRIÈRE TERMINÉE !':'NIVEAU VALIDÉ · +'+level*50+' XP');}
   else showToast('OBJECTIF NON ATTEINT · '+target+' PTS');
@@ -109,7 +109,7 @@ function endGame(){
  updateRecord();
  $('#headline').innerHTML=campaignPassed?'NIVEAU<br><em>VALIDÉ !</em>':fresh?'NOUVEAU<br><em>RECORD !</em>':'PARTIE<br><em>TERMINÉE.</em>';
  $('#subline').textContent=score+' points • Combo max ×'+bestCombo+' • Précision '+(hitCount?Math.round(hitCount/(hitCount+misses)*100):0)+'%.';
- $('#result-track').textContent=selectedTrack.name+' · '+selectedMode.name+(selectedPlayMode.id==='career'?' · CARRIÈRE '+Math.min(10,profile.campaignLevel-(campaignPassed?1:0))+'/10':'');
+ $('#result-track').textContent=selectedTrack.name+' · '+selectedMode.name+(selectedPlayMode.id==='career'?' · CARRIÈRE '+campaignLevelPlayed+'/10':'');
  $('.recordline').innerHTML='RECORD DE CE MODE <b>'+best+'</b>';
  playBtn.innerHTML='REJOUER <span>➜</span>';$('#menu-extra').classList.remove('hidden');screen.classList.remove('hidden');idle();
 }
@@ -161,7 +161,7 @@ $('#settings-open').addEventListener('click',()=>$('#settings-panel').classList.
 $('#settings-close').addEventListener('click',()=>$('#settings-panel').classList.add('hidden'));
 $('#calibration').addEventListener('input',e=>{localStorage.setItem('neon-arrows-calibration',e.target.value);$('#calibration-value').textContent=e.target.value+' ms';});
 $('#volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;localStorage.setItem('neon-arrows-volume',volume);if(masterGain)masterGain.gain.setTargetAtTime(volume,audio.currentTime,.02);$('#volume-value').textContent=e.target.value+'%';});
-$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false};updateRecord();refreshProfile();showToast('DONNÉES RÉINITIALISÉES');}});
+$('#reset-data').addEventListener('click',()=>{if(confirm('Effacer les records et statistiques locaux ?')){localStorage.removeItem(BEST_KEY);localStorage.removeItem(PROFILE_KEY);records={};profile={xp:0,games:0,totalScore:0,totalHits:0,totalMisses:0,bestCombo:0,achievements:[],dailyDate:'',dailyDone:false,campaignLevel:1};updateRecord();refreshProfile();showToast('DONNÉES RÉINITIALISÉES');}});
 $('#resume').addEventListener('click',pause);
 $('#restart').addEventListener('click',start);
 $('#back-menu').addEventListener('click',()=>{state='menu';$('#pause-layer').classList.add('hidden');hud.classList.add('hidden');screen.classList.remove('hidden');$('#menu-extra').classList.remove('hidden');idle();});
