@@ -44,8 +44,8 @@ let particles=[],flash=0,shake=0,menuTime=0;
 const LANES=4,TILE_H=78,colors=['#27e8ff','#a77bff','#ff58c9','#55f3bd'];
 const laneW=()=>W/LANES,hitLine=()=>H*.79,hitCenter=()=>hitLine()+TILE_H/2;
 const beatSeconds=()=>60/selectedTrack.bpm;
-const noteTravelSeconds=()=>((hitLine()+TILE_H)/(Math.max(1,H)*.72*selectedTrack.speed*selectedMode.speed));
-function syncAudioClock(){if(!audio)return;const oldest=notes.reduce((a,n)=>!a||n.born<a.born?n:a,null);if(oldest){const speed=H*.72*selectedTrack.speed*selectedMode.speed,remaining=Math.max(0,(hitCenter()-(oldest.y+TILE_H/2))/Math.max(1,speed));musicStep=oldest.step;nextMusicBeat=audio.currentTime+remaining;}else{musicStep=noteStep;nextMusicBeat=audio.currentTime+noteTravelSeconds()+Math.max(0,spawnAt);}}
+const noteTravelSeconds=()=>((calibratedHitCenter()+TILE_H/2)/(Math.max(1,H)*.72*selectedTrack.speed*selectedMode.speed));
+function syncAudioClock(){if(!audio)return;const oldest=notes.reduce((a,n)=>!a||n.born<a.born?n:a,null);if(oldest){const speed=H*.72*selectedTrack.speed*selectedMode.speed,remaining=Math.max(0,(calibratedHitCenter()-(oldest.y+TILE_H/2))/Math.max(1,speed));musicStep=oldest.step;nextMusicBeat=audio.currentTime+remaining;}else{musicStep=noteStep;nextMusicBeat=audio.currentTime+noteTravelSeconds()+Math.max(0,spawnAt);}}
 const activeMissLimit=()=>selectedPlayMode.missLimit===null?selectedMode.misses:selectedPlayMode.missLimit;
 const calibratedHitCenter=()=>hitCenter()+Number(localStorage.getItem('neon-arrows-calibration')||0)*(H/900);
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
@@ -226,7 +226,7 @@ function update(dt){
  elapsed+=dt;if(selectedPlayMode.duration&&elapsed>=selectedPlayMode.duration){elapsed=selectedPlayMode.duration;endGame();return;}const speed=H*.72*selectedTrack.speed*selectedMode.speed;
  spawnAt-=dt;
  if(spawnAt<=0){spawnNote();spawnAt=beatSeconds()/2;}
- for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.y+=speed*dt;if(n.y>hitCenter()+TILE_H*selectedMode.window){notes.splice(i,1);miss();if(state!=='playing')return;}}
+ for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.y+=speed*dt;if(n.y>calibratedHitCenter()+TILE_H*selectedMode.window){notes.splice(i,1);miss();if(state!=='playing')return;}}
  flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*25);
  scheduleMusic();updateHud();
 }
