@@ -3,7 +3,7 @@ import './style.css';
 const $=s=>document.querySelector(s);
 const canvas=$('#game'),ctx=canvas.getContext('2d'),screen=$('#screen'),playBtn=$('#play');
 const pauseBtn=$('#pause'),soundBtn=$('#sound'),hud=$('#hud'),toast=$('#toast');
-const scoreEl=$('#score'),bestEl=$('#best'),menuBest=$('#menuBest'),missesEl=$('#misses'),comboEl=$('#combo'),accuracyEl=$('#accuracy');
+const scoreEl=$('#score'),menuBest=$('#menuBest'),missesEl=$('#misses'),comboEl=$('#combo'),accuracyEl=$('#accuracy');
 const BEST_KEY='neon-arrows-records-v3';
 const tracks=[
  {id:'pulse',name:'Neon Pulse',artist:'Original synthwave',bpm:104,speed:.82,notes:[0,2,1,3,0,1,2,3,1,0,3,2],bass:110,lead:[523,659,784,659],color:'#26eaff'},
@@ -29,7 +29,7 @@ const beatSeconds=()=>60/selectedTrack.bpm;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
 addEventListener('resize',resize);resize();
 
-function updateRecord(){best=Number(records[selectedTrack.id+'-'+selectedMode.id]||0);bestEl.textContent=menuBest.textContent=best;}
+function updateRecord(){best=Number(records[selectedTrack.id+'-'+selectedMode.id]||0);menuBest.textContent=best;}
 function persistRecords(){records[selectedTrack.id+'-'+selectedMode.id]=Math.max(best,score);localStorage.setItem(BEST_KEY,JSON.stringify(records));updateRecord();}
 function showToast(message){toast.textContent=message;toast.classList.remove('hidden');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.add('hidden'),900);}
 function audioContext(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio=new AC();}if(audio?.state==='suspended')audio.resume();}
